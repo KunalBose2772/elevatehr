@@ -1,0 +1,23 @@
+# Robots.txt for Elevate HR Consultancy LLP
+# https://elevate-hrservices.com
+
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /includes/
+Disallow: /config/
+Disallow: /vendor/
+Disallow: /test*.php
+Disallow: /install*.php
+Disallow: /update*.php
+Disallow: /migrate*.php
+Disallow: /reset*.php
+Disallow: /*.sql$
+Disallow: /*.log$
+
+# Allow CSS, JS, and Images
+Allow: /assets/
+Allow: /uploads/
+
+# Sitemap location
+Sitemap: https://elevate-hrservices.com/sitemap.php

@@ -1,0 +1,10 @@
+vendor/
+uploads/
+*.log
+.DS_Store
+Thumbs.db
+.Agent/
+.gemini/
+.idea/
+.vscode/
+node_modules/

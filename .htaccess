@@ -1,0 +1,43 @@
+Options -MultiViews
+RewriteEngine On
+
+# ----------------------------------------------------------------------
+# DYNAMIC BASE REWRITE Logic
+# ----------------------------------------------------------------------
+# We try to detect if we are in /elevate/ folder or root.
+# However, Apache RewriteBase typically cannot be conditional in .htaccess easily.
+#
+# BUT, we can write rules that don't depend strictly on RewriteBase for simple cases,
+# OR we can assume a standard structure.
+#
+# FOR HYBRID COMPATIBILITY (Localhost /elevate/ AND Live Root /):
+# We will use relative redirects and avoid forcing a specific base if possible.
+#
+# If this fails, you MUST uncomment the specific line for your environment.
+
+# 1. Force Clean URLs (External Redirect: .php -> no extension)
+# We use %{REQUEST_URI} magic to avoid RewriteBase issues for this check
+# IMPORTANT: Exclude POST requests from redirect as it changes method to GET
+RewriteCond %{REQUEST_METHOD} !POST [NC]
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s([^.]+)\.php [NC]
+RewriteRule ^ %1 [R=301,L]
+
+# 2. Handle Trailing Slashes
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)/$ $1 [L,R=301]
+
+# 3. Handle Custom Routes (Service / Industry)
+# We match loosely to accept typical subdirectory structures
+RewriteRule ^(.*)service/([a-zA-Z0-9-]+)$ service-detail.php?slug=$2 [L,QSA]
+RewriteRule ^(.*)industry/([a-zA-Z0-9-]+)$ industry-detail.php?slug=$2 [L,QSA]
+RewriteRule ^(.*)admin/$ admin/index.php [L]
+
+# 4. Internal Rewrite (.php extension)
+# This rule checks if the file exists.
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^([^\.]+)$ $1.php [NC,L]
+
+# 5. Error Handling
+# Use relative path if possible, or script logic to handle 404
+ErrorDocument 404 /404.php
